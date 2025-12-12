@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>System Update</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, Segoe UI, Arial;
+      background: radial-gradient(1200px 600px at 50% 20%, #1b2a4a, #070910);
+      color: #e9eefc; height: 100vh; display: grid; place-items: center;
+    }
+    .card {
+      width: min(720px, 92vw);
+      background: rgba(10, 14, 28, 0.75);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    }
+    .title { font-size: 18px; letter-spacing: .3px; opacity: .95; }
+    .subtitle { margin-top: 8px; opacity: .75; line-height: 1.45; }
+    .bar {
+      margin-top: 18px; height: 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.10); overflow: hidden;
+    }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6ee7ff, #7c4dff); }
+    .row { display:flex; justify-content: space-between; gap: 12px; margin-top: 10px; opacity: .8; font-size: 13px; }
+    .danger { margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,90,90,0.35);
+      background: rgba(255, 60, 60, 0.08);
+      display:none;
+    }
+    .jk {
+      display:none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(110,231,255,0.25);
+      background: rgba(110,231,255,0.06);
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(255,255,255,0.12); }
+    .small { font-size: 12px; opacity: .7; margin-top: 10px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">System Update (Jangan matikan perangkat)</div>
+    <div class="subtitle">Sedang menyiapkan pembaruan keamanan. Ini mungkin memakan waktu beberapa menit…</div>
+
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="row">
+      <div id="pct" class="mono">0%</div>
+      <div id="eta">Estimasi: menghitung…</div>
+    </div>
+
+    <div class="danger" id="danger">
+      <div class="mono">ERROR: 0xC0FFEE</div>
+      <div style="margin-top:6px; opacity:.85">Deteksi “file aneh”. Menjalankan pemindaian mendalam…</div>
+    </div>
+
+    <div class="jk" id="jk">
+      <div style="font-size:18px; font-weight:600">JK — cuma prank aman</div>
+      <div class="small">Halaman ini tidak mengambil data apa pun. Klik tombol di bawah untuk “balik normal”.</div>
+      <button id="resetBtn">Balik normal</button>
+    </div>
+
+    <button id="skipBtn">Percepat</button>
+    <div class="small">Tip: double-click untuk fullscreen.</div>
+  </div>
+
+  <script>
+    const fill = document.getElementById('fill');
+    const pct = document.getElementById('pct');
+    const eta = document.getElementById('eta');
+    const danger = document.getElementById('danger');
+    const jk = document.getElementById('jk');
+    const skipBtn = document.getElementById('skipBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let p = 0;
+    let speed = 0.45;
+    let phase = 0;
+
+    function updateETA() {
+      const remaining = Math.max(0, 100 - p);
+      const secs = Math.ceil(remaining / (speed * 6));
+      eta.textContent = `Estimasi: ~${secs}s`;
+    }
+
+    const t = setInterval(() => {
+      p = Math.min(100, p + speed + (Math.random() * 0.6));
+      fill.style.width = p.toFixed(1) + '%';
+      pct.textContent = Math.floor(p) + '%';
+      updateETA();
+
+      if (p > 63 && phase === 0) { phase = 1; danger.style.display = 'block'; }
+      if (p > 76 && phase === 1) { phase = 2; danger.style.display = 'none'; }
+
+      if (p >= 100) {
+        clearInterval(t);
+        eta.textContent = 'Selesai.';
+        jk.style.display = 'block';
+        skipBtn.style.display = 'none';
+      }
+    }, 140);
+
+    skipBtn.addEventListener('click', () => { speed = 3.2; });
+    resetBtn.addEventListener('click', () => { location.reload(); });
+
+    document.addEventListener('dblclick', async () => {
+      if (!document.fullscreenElement) {
+        try { await document.documentElement.requestFullscreen(); } catch {}
+      }
+    });
+  </script>
+</body>
+</html>
